@@ -35,7 +35,12 @@ function getStoredUsers() {
   }
 
   try {
-    return JSON.parse(raw);
+    const users = JSON.parse(raw);
+    if (!Array.isArray(users)) {
+      throw new Error('Ожидался массив пользователей');
+    }
+
+    return users;
   } catch (error) {
     console.error('Некорректные данные в localStorage:', error);
     localStorage.removeItem(STORAGE_KEY);
@@ -63,17 +68,34 @@ function renderCards(users) {
     const card = document.createElement('div');
     card.className = 'card';
 
-    card.innerHTML = `
-      <div>
-        <h3>${user.name} ${user.surname}</h3>
-        <p><b>ID:</b> ${user.id}</p>
-        <p><b>Возраст:</b> ${user.age}</p>
-        <p><b>Email:</b> ${user.email}</p>
-        ${user.city ? `<p><b>Город:</b> ${user.city}</p>` : ''}
-      </div>
-      <button class="btn-delete-card" data-id="${user.id}">Удалить карточку</button>
-    `;
+    const details = document.createElement('div');
+    const heading = document.createElement('h3');
+    heading.textContent = `${user.name} ${user.surname}`;
+    details.appendChild(heading);
 
+    const addDetail = (label, value) => {
+      const paragraph = document.createElement('p');
+      const boldLabel = document.createElement('b');
+      boldLabel.textContent = `${label}:`;
+      paragraph.appendChild(boldLabel);
+      paragraph.append(` ${value}`);
+      details.appendChild(paragraph);
+    };
+
+    addDetail('ID', user.id);
+    addDetail('Возраст', user.age);
+    addDetail('Email', user.email);
+    if (user.city) {
+      addDetail('Город', user.city);
+    }
+
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'btn-delete-card';
+    deleteButton.dataset.id = user.id;
+    deleteButton.textContent = 'Удалить карточку';
+
+    card.appendChild(details);
+    card.appendChild(deleteButton);
     cardsContainer.appendChild(card);
   });
 }
@@ -148,27 +170,29 @@ function deleteAllUsers() {
 
 /// Кнопка получить все карточки
 async function handleGetAllCards() {
-  /// Берем данные из localStorage
-  const currentUsers = getStoredUsers() || [];
+  try {
+    /// Получаем исходный список пользователей
+    const allUsers = await fetchUsers();
+    const storedUsers = getStoredUsers() || [];
+    const storedIds = storedUsers.map((user) => user.id);
+    const allCardsDisplayed =
+      allUsers.length === storedUsers.length &&
+      allUsers.every((user) => storedIds.includes(user.id));
 
-  /// Считаем карточки на экране
-  const renderedCards = cardsContainer.children.length;
+    /// Проверяем, все ли пользователи уже получены
+    if (allCardsDisplayed && cardsContainer.children.length === allUsers.length) {
+      setStatus('У вас уже отображены все пользователи', 'info');
+      return;
+    }
 
-  /// Проверяем отображены ли уже все пользователи
-  if (currentUsers.length > 0 && currentUsers.length === renderedCards) {
-    setStatus('У вас уже отображены все пользователи', 'info');
-    return;
-  }
-
-  /// Если карточек на экране нет, а данные есть
-  if (currentUsers.length > 0) {
+    /// Восстанавливаем полный список в хранилище и на экране
+    saveStoredUsers(allUsers);
     setStatus('');
-    renderCards(currentUsers);
-    return;
+    renderCards(allUsers);
+  } catch (error) {
+    console.error(error);
+    setStatus('Ошибка при получении данных', 'error');
   }
-
-  /// Если в хранилище пусто
-  setStatus('Данных нет. Обновите страницу для загрузки', 'error');
 }
 
 /// Слушатели событий
