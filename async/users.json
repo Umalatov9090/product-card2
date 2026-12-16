@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "name": "Алиса",
+    "surname": "Иванова",
+    "email": "alice@example.com",
+    "age": 25
+  },
+  {
+    "id": 2,
+    "name": "Влад",
+    "surname": "Петров",
+    "email": "vlad@example.com",
+    "age": 30
+  },
+  {
+    "id": 3,
+    "name": "Мария",
+    "surname": "Сидорова",
+    "email": "maria@example.com",
+    "age": 28
+  }
+]

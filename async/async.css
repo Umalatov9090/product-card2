@@ -1,0 +1,63 @@
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #333;
+}
+
+.message {
+    font-size: 18px;
+    margin: 15px 0;
+    min-height: 24px;
+}
+
+.message.info {
+    color: #555;
+}
+
+.message.error {
+    color: red;
+}
+
+#cardsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.card {
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 8px;
+    width: 220px;
+    text-align: left;
+    background-color: #f9f9f9;
+}
+
+.controls {
+    margin-top: 20px;
+}
+
+.controls button {
+    padding: 12px 20px;
+    margin: 5px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+#deleteAllBtn {
+    background-color: #b73b3b;
+}
+
+#getAllBtn {
+    background-color: #2b3a4a;
+}
